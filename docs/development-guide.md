@@ -217,6 +217,21 @@ develop
 
 Changes reach `main` only through the release process.
 
+#### Hotfixes
+
+When a mandatory security gate fails directly on `main` — typically the
+scheduled security sweep (`.github/workflows/scheduled-security.yml`)
+flagging a newly published advisory against an unchanged lockfile — and
+no release is in flight, an owner-approved hotfix may bypass `develop`:
+
+1. Create the hotfix branch from `main`; the PR may target `main`
+   (the exception referenced in `.github/pull_request_template.md`).
+2. Merge the PR into `main` only after all required CI checks pass.
+3. Backport the hotfix to `develop` immediately after it lands
+   (cherry-pick or merge, through a PR). Without this step the next
+   release from `develop` rolls the fix back, as
+   `package-lock.json`/`package.json` changes would be overwritten.
+
 ---
 
 ## 6. Development Phases
@@ -873,7 +888,7 @@ Also repeat the relevant review if a Critical or High vulnerability is discovere
 GitHub Copilot and other coding agents must not:
 
 1. Commit directly to `main`.
-2. Bypass the normal `develop` and work-branch workflow.
+2. Bypass the normal `develop` and work-branch workflow (except the owner-approved hotfix flow in §5.3).
 3. Begin production implementation before Phase 0 GO.
 4. Guess undocumented EmDash APIs.
 5. Invent capability names.
